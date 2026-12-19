@@ -2,6 +2,9 @@
  * Class for catching internal errors
  */
 class ParserError extends Error {
+    static UNKNOWN = 0;
+    static ECONN = 1;
+    static INPUT = 2;
     /**
      * @param {Object|null} error - Caused error
      * @param {string|null} message - Custom message
@@ -14,39 +17,40 @@ class ParserError extends Error {
 
         if (error) {
             const errorProperties = {...error};
-            this.message = error.message;
+
             for (let prop in errorProperties) {
                 this[prop] = errorProperties[prop];
+            }
+
+            switch (this.code) {
+                case 'EAI_AGAIN':
+                case 'EHOSTUNREACH':
+                case 'ETIMEDOUT':
+                    this.code = this.constructor.ECONN;
+                    this.message = `${this.hostname ?? 'Web source'} is not available, check your internet connection`;
+                    break;
+
+                case 'UNABLE_TO_VERIFY_LEAF_SIGNATURE':
+                    this.message = `${this.message}, check the domain name of the website`;
+                    break;
+
+                default:
+                    this.code = this.constructor.UNKNOWN;
+                    this.message = `Unknown error\n${this.stack}`;
             }
         }
 
         return this;
     }
-
-    /**
-     * Gets unique message based on error code
-     * @returns {string}
-     */
-    getMessage() {
-        let message = this.name + ': ';
-
-        switch (this.code) {
-            case 'EAI_AGAIN':
-            case 'EHOSTUNREACH':
-                message += `${this.hostname} is not available, check your internet connection`;
-                break;
-
-            case 'UNABLE_TO_VERIFY_LEAF_SIGNATURE':
-                message += `${this.message}, check the domain name of the website`;
-                break;
-
-            default: message += `Unknown error\n${this.stack}`;
-        }
-
-        return message;
-    }
 }
 exports.ParserError = ParserError;
+
+class InternetConnectionError extends ParserError {
+    constructor(error) {
+        super(error);
+        this.code = ParserError.ECONN;
+    }
+}
 
 /**
  * Class for catching input data errors from using side
@@ -54,6 +58,7 @@ exports.ParserError = ParserError;
 class InputDataError extends ParserError {
     constructor(message) {
         super(null, message);
+        this.code = ParserError.INPUT;
     }
 }
 exports.InputDataError  = InputDataError;
