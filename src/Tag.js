@@ -39,7 +39,11 @@ class Tag {
     }
 
     toString() {
-        return this.getName() + " " + this.getValue() + " " + this.getAttributes().toString()
+        return 'name:' + this.getName()
+            + ", "
+            + 'value:' + (typeof this.getValue() === 'object' ? JSON.stringify(this.getValue()) : this.getValue() || 'null')
+            + ", "
+            + 'attributes:' + JSON.stringify(this.getAttributes())
     }
 
     /**
@@ -120,8 +124,17 @@ class Tag {
         ].includes(tagName.toLowerCase());
     }
 
+    static isComment(tagName) {
+        return !!tagName.match(/^!--$/);
+    }
+
     static isChar(tagName) {
         return ['a', 'b', 'p']
+            .includes(tagName.toLowerCase());
+    }
+
+    static isTextual(tagName) {
+        return ['em', 'strong', 'br', 'i', 'b']
             .includes(tagName.toLowerCase());
     }
 
@@ -176,7 +189,7 @@ class Tag {
      */
     static countTagInString(tag, string, tagType = Tag.OPENED) {
         let regexp = tagType === Tag.OPENED
-            ? new RegExp(`<${tag}`, 'gimsu')
+            ? new RegExp(`<${tag}[>|\\s]`, 'gimsu')
             : new RegExp(`</${tag}>`, 'gimsu');
 
         let amount = 0;
@@ -185,6 +198,25 @@ class Tag {
         }
 
         return amount;
+    }
+
+    /**
+     * Gets tag name
+     * @param string
+     * @returns {string|null}
+     */
+    static getNameFromString(string) {
+        const tag = string.match(/<\/?(.+)>/);
+
+        if (tag) {
+            if (tag[1].indexOf(' ') === -1) {
+                return tag[1];
+            }
+
+            return tag[1].slice(0, tag[1].indexOf(' '));
+        }
+
+        return null;
     }
 }
 
