@@ -5,6 +5,7 @@ class ParserError extends Error {
     static UNKNOWN = 0;
     static ECONN = 1;
     static INPUT = 2;
+
     /**
      * @param {Object|null} error - Caused error
      * @param {string|null} message - Custom message
@@ -27,16 +28,21 @@ class ParserError extends Error {
                 case 'EHOSTUNREACH':
                 case 'ETIMEDOUT':
                     this.code = this.constructor.ECONN;
-                    this.message = `${this.hostname ?? 'Web source'} is not available, check your internet connection`;
+                    this.message = message || `${this.hostname ?? 'Web source'} is not available, check your internet connection`;
                     break;
 
                 case 'UNABLE_TO_VERIFY_LEAF_SIGNATURE':
-                    this.message = `${this.message}, check the domain name of the website`;
+                    this.message = message || `${this.message}, check the domain name of the website`;
+                    break;
+
+                case 'ENOTFOUND':
+                    this.code = this.constructor.INPUT;
+                    this.message = message || 'Provided WEB source not found or incorrect domain name, check URL link';
                     break;
 
                 default:
                     this.code = this.constructor.UNKNOWN;
-                    this.message = `Unknown error\n${this.stack}`;
+                    this.message = message || 'Unknown error';
             }
         }
 
