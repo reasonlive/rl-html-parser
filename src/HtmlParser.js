@@ -2,6 +2,7 @@ const Request = require('./Request');
 const Process = require('./Process');
 const Tag = require('./Tag');
 const Selector = require('./Selector');
+const {InputDataError} = require("./Errors");
 class HtmlParser {
     /**
      * Parse webpage into Tag objects
@@ -27,8 +28,9 @@ class HtmlParser {
                 return tags;
             }
         }
-
-        return [];
+        else {
+            throw new InputDataError('Provided URL is incorrect or HTML page is doesn\'t exist');
+        }
     }
 
     /**
@@ -37,7 +39,7 @@ class HtmlParser {
      * @param {Tag[]} tags
      * @returns Tag[]|[]
      */
-    static find(selector, tags) {
+    static find(selector, tags = []) {
         const parsedSelector = Selector.parseSelectorString(selector);
 
         return tags.filter(tag => {
@@ -56,7 +58,7 @@ class HtmlParser {
                 }
             }
 
-            return null;
+            return false;
         })
     }
 }

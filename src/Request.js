@@ -1,7 +1,7 @@
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
-const {ParserError} = require("./Errors");
+const {ParserError, InputDataError} = require("./Errors");
 
 class Request {
 
@@ -19,7 +19,8 @@ class Request {
     }
 
     static isHtml(data) {
-        return data.match(/^<!DOCTYPE HTML/i)
+        return typeof data === 'string'
+            && data.match(/^<!DOCTYPE HTML/i)
             && data.endsWith('</html>')
             ;
     }
@@ -38,7 +39,7 @@ class Request {
      */
     async _request(website, body = null) {
         if (!website.match(/^https?:\/\/.*$/)) {
-            throw new Error("Website is not html page");
+            throw new InputDataError("Provided URL link is incorrect");
         }
 
         let protocol = website.slice(0, website.indexOf('//') - 1);
@@ -96,6 +97,7 @@ class Request {
                 rej(new ParserError(err));
             }
 
+            // todo: implement logic for POST requests
             /*if(body){
                 req.write(body);
             }*/
