@@ -32,7 +32,7 @@ for (const tag of tags) {
 }
 
 // 3. Or filter by selector — also returns Tag[]
-const links = await HtmlParser.parse('https://example.com', 'a[href^="https"]');
+const links = await HtmlParser.parse('https://example.com', 'a[href^=https]');
 
 // 4. Read data from each Tag object
 links.forEach(tag => {
@@ -102,7 +102,7 @@ Filters an array of `Tag` objects by a selector string.
 // tags is a Tag[] produced earlier by HtmlParser.parse()
 const links  = HtmlParser.find('a', tags);                // Tag[]
 const images = HtmlParser.find('img', tags);              // Tag[]
-const styled = HtmlParser.find('a[class="link"]', tags);  // Tag[]
+const styled = HtmlParser.find('a[class=link]', tags);  // Tag[]
 
 // Each item is a Tag instance:
 links.forEach(tag => {
@@ -138,7 +138,7 @@ links.forEach(link => {
 ### Example 3 — Fetch links with a specific class
 
 ```js
-const navLinks = await HtmlParser.parse('https://example.com', 'a[class="nav-link"]');
+const navLinks = await HtmlParser.parse('https://example.com', 'a[class=nav-link]');
 ```
 
 ### Example 4 — Fetch images with an `https` source
