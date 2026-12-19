@@ -19,6 +19,16 @@ class Selector {
         return /[#\.\[>\s]+[\w-_="'\]\*\^\$\~\|\/]+/g;
     }
 
+    /**
+     * @return tag: tagName, attribute: {name, value, handler}
+     * @param string
+     * @returns {
+     *  {
+     *      tag: string,
+     *      attribute: ({name: string, value: string}|{handler: function, name: string, value: (string|null)}|null)
+     *  }
+     *          }
+     */
     static parseSelectorString(string) {
         const result = {};
         const regexArr = this.getRegex().exec(string);
@@ -107,6 +117,7 @@ class Selector {
                 break;
 
             case '>':
+                // todo: implement logic for searching of nested tags (if parsing is not deep)
                 //tagStructure.child = item.slice(1);
                 break;
             default:

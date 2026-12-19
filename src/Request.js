@@ -1,6 +1,7 @@
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
+const {ParserError} = require("./Errors");
 
 class Request {
 
@@ -19,10 +20,6 @@ class Request {
 
     static isHtml(data) {
         return data.match(/^<!DOCTYPE HTML/i)
-            //&& data.includes('<head')
-            //&& data.includes('</head>')
-            //&& data.includes('<body')
-            //&& data.includes('</body>')
             && data.endsWith('</html>')
             ;
     }
@@ -75,7 +72,7 @@ class Request {
 
         let data = await new Promise(async (res, rej) => {
 
-            try{
+            try {
                 let buff; // body of a webpage in binary
                 let req = await protocolModule.request(options, (response) => {
                     response.on('data', data => {
@@ -88,15 +85,15 @@ class Request {
                         }
                     })
 
-                    response.on('error', (err) => rej(err));
+                    response.on('error', (err) => rej(new ParserError(err)));
                     response.once('close', () => res(buff?.toString()));
                 });
 
-                req.on('error', (err) => rej(err));
+                req.on('error', (err) => rej(new ParserError(err)));
                 req.end();
             }
             catch (err) {
-                rej(err);
+                rej(new ParserError(err));
             }
 
             /*if(body){

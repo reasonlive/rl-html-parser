@@ -1,7 +1,10 @@
 const Tag = require('./Tag');
+const DeepParsingStrategy = require("./Strategy/DeepParsingStrategy");
+const SimpleParsingStrategy = require("./Strategy/SimpleParsingStrategy");
 class Process {
 
     static #stringBuffer = []; // first raw data
+    static #deep = true;
     static #nestedStringBuffer = []; // exploded strings from stringBuffer
     static #resultStrings = []; // prepared tags as a strings
     static #chunk = []; // tmp
@@ -13,7 +16,7 @@ class Process {
      */
     static run(page) {
         this.parse(page);
-        this.parseNested();
+        this.#reduceStringBuffer();
         this.#stringBuffer = this.#nestedStringBuffer = this.#chunk = [];
         return this.#resultStrings;
     }
@@ -21,73 +24,15 @@ class Process {
     /**
      * Process of parsing the whole html page string
      * @param {string} page - Html string to be parsed
-     * @param {boolean} strict - strict parsing with counting opened and closed tags
+     * @param {boolean} deep - deep parsing including nested tags to rise them up
      * @public
      */
-    static parse(page, strict = true) {
-        let found = false;
-        let opened = false;
-        let tag = null;
+    static parse(page, deep = true) {
+        this.#stringBuffer = deep
+            ? new DeepParsingStrategy().parse(page)
+            : new SimpleParsingStrategy().parse(page);
 
-        for (let i = 0; i < page.length; i++) {
-            if (page[i] === '\n') {
-                continue;
-            }
-
-            if (!found && page[i] === '<') {
-                found = true;
-            }
-
-            if (found) {
-                let char = page[i];
-                this.#chunk.push(char);
-
-                if ((tag == null) && (char === ' ' || char === '>')) {
-                    tag = this.#chunk.join('').slice(1, -1);
-                    if (!Tag.isSingle(tag) && !Tag.isWrapper(tag)) {
-                        opened = true;
-                    }
-                }
-
-                if (char === '>') {
-                    let str = this.#chunk.join('');
-
-                    if (
-                        (Tag.isSingle(tag) || Tag.isWrapper(tag) && !opened || tag?.includes('/'))
-                        || opened
-                    ) {
-
-                        if (strict) {
-                            if (
-                                Tag.isNested(tag)
-                                && Tag.countTagInString(tag, str, Tag.OPENED) !== Tag.countTagInString(tag, str, Tag.CLOSED)
-                            ) {
-                                continue;
-                            }
-                        }
-                        else {
-                            if (Tag.isNested(tag) && !Tag.foundInString(tag, str)) {
-                                continue;
-                            }
-                        }
-
-                        if (opened && !Tag.foundInString(tag, str) && !tag.includes('/')) {
-                            continue;
-                        }
-
-                        this.#stringBuffer.push(str);
-                        found = opened = false;
-                        this.#chunk = [];
-                        tag = null;
-                    }
-                    else {
-                        opened = true;
-                    }
-                }
-            }
-        }
-
-        //console.log(this.#stringBuffer);process.exit()
+        this.#deep = deep;
     }
 
     static parseNested() {
@@ -149,6 +94,14 @@ class Process {
                 const regexResult = /\w+/gimsu.exec(elem);
                 return regexResult ? elem += `</${regexResult[0]}>` : elem;
             })
+    }
+
+    static #reduceStringBuffer() {
+        this.#stringBuffer.forEach(string => {
+            if (!string.startsWith('</')) {
+                this.#resultStrings.push(string);
+            }
+        })
     }
 }
 
