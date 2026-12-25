@@ -41,7 +41,7 @@ class DeepParsingStrategy {
 
                 tag = Tag.getNameFromString(chunk);
 
-                if (Tag.isTextual(tag)) {
+                if (!tag || Tag.isTextual(tag)) {
                     continue;
                 }
 
@@ -87,7 +87,7 @@ class DeepParsingStrategy {
                 }
 
                 const lastTag = Tag.getNameFromString(chunk.slice(i))
-                if (Tag.isTextual(lastTag)) {
+                if (!lastTag || Tag.isTextual(lastTag)) {
                     continue;
                 }
 

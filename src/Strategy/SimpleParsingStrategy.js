@@ -40,6 +40,9 @@ class SimpleParsingStrategy {
                 }
 
                 tag = Tag.getNameFromString(chunk);
+                if (!tag) {
+                    continue;
+                }
 
                 if (Tag.isSingle(tag) || Tag.isWrapper(tag) || Tag.isComment(tag)) {
                     stringBuffer.push(chunk.trim());
@@ -75,6 +78,10 @@ class SimpleParsingStrategy {
                     }
 
                     const lastTag = Tag.getNameFromString(chunk.slice(i))
+                    if (!lastTag) {
+                        continue;
+                    }
+
                     const nested = nestedStack.pop();
 
                     if (lastTag === nested) {
