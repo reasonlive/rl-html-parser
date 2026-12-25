@@ -37,10 +37,11 @@ class Selector {
             throw new InputDataError(`Bad selector: ${string}`);
         }
 
-        let tagName, attrSlice;
+        let tagName, attrSlice, val;
         if (regexArr) {
             tagName = regexArr.input.substring(0, regexArr.index);
             attrSlice = regexArr.input.substring(regexArr.index);
+            val = attrSlice.slice(1);
         }
         else {
             tagName = string;
@@ -50,14 +51,16 @@ class Selector {
             case '#':
                 result.attribute = {
                     name: 'id',
-                    value: attrSlice.slice(1)
+                    value: val,
+                    handler: (item) => item === val
                 };
                 break;
 
             case '.':
                 result.attribute = {
                     name: 'class',
-                    value: attrSlice.slice(1)
+                    value: val,
+                    handler: (item) => item === val
                 }
                 break;
 
@@ -68,11 +71,12 @@ class Selector {
 
                 let mode = attrName.slice(-1).match(/\$|\*|\^|\~|\|/);
                 attrName = mode ? attrName.slice(0, attrName.length-1) : attrName;
+                val = pair.length > 1 ? pair[1] : null;
 
                 result.attribute = {
                     name: attrName,
-                    value: pair.length > 1 ? pair[1] : null,
-                    handler: null
+                    value: val,
+                    handler: (item) => item === val
                 };
 
                 if (mode) {
@@ -118,8 +122,6 @@ class Selector {
 
             case '>':
                 // todo: implement logic for searching of nested tags (if parsing is not deep)
-                //tagStructure.child = item.slice(1);
-                break;
             default:
                 break;
         }
